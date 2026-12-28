@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coglock — a clockwork vault puzzle</title>
+<meta name="description" content="Coglock is a small clockwork vault puzzle. Turn the rings, mesh the pinions and open 28 gear locks. Plain HTML, CSS and JavaScript.">
+<meta name="theme-color" content="#061627">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23061829'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%234fd4ff' stroke-width='7' stroke-dasharray='5 5'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%234fd4ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <button id="btn-back" class="btn ghost" type="button" hidden>‹ Vaults</button>
+    <div id="headmid">
+      <span id="wordmark">Coglock</span>
+      <span id="level-name" hidden></span>
+    </div>
+    <button id="btn-sound" class="icon-btn" type="button" aria-label="Mute sound" aria-pressed="false" title="Sound (M)">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+        <path d="M4 9.2h3.6L12.6 5v14l-5-4.2H4z" fill="currentColor"/>
+        <path class="snd-wave" d="M15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path class="snd-slash" d="M5 5l14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </header>
+
+  <div id="statbar" hidden>
+    <div class="stats" aria-live="off">
+      <span>Moves <b id="stat-moves">0</b></span>
+      <span>Par <b id="stat-par">0</b></span>
+      <span>Best <b id="stat-best">—</b></span>
+    </div>
+    <div class="tools">
+      <button id="btn-undo" class="btn small" type="button">Undo</button>
+      <button id="btn-restart" class="btn small" type="button">Restart</button>
+    </div>
+  </div>
+
+  <main id="stage-wrap">
+    <canvas id="stage" role="img" aria-label="Coglock vault"></canvas>
+  </main>
+
+  <p id="hint" aria-live="polite"></p>
+
+  <div id="overlay" hidden>
+    <div id="overlay-inner" class="overlay-inner"></div>
+  </div>
+</div>
+
+<script src="js/solver.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
