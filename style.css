@@ -175,7 +175,7 @@ body {
 
 #hint {
   flex: 0 0 auto;
-  margin: 0 auto;
+  margin: 4px auto 0;
   padding: 4px 16px calc(8px + env(safe-area-inset-bottom, 0px));
   min-height: 46px;
   max-width: 680px;
