@@ -1,14 +1,16 @@
 name: render-art
 
-# Renders cover.png and screenshots/01-05.png with headless Chromium, then
-# commits them back to main. The workflow ignores its own art commits, so it
-# does not loop. It can also be started by hand from the Actions tab.
+# Renders cover.png and screenshots/01-05.png with headless Chromium, builds
+# coglock-itch.zip, then commits them back to main. The workflow ignores its
+# own output commits, so it does not loop. It can also be started by hand
+# from the Actions tab.
 on:
   push:
     branches: [main]
     paths-ignore:
       - 'cover.png'
       - 'screenshots/**'
+      - 'coglock-itch.zip'
       - 'tests/last-run.log'
       - 'tests/last-run.json'
   workflow_dispatch:
@@ -31,7 +33,7 @@ jobs:
         run: |
           cd tests
           npm install --no-audit --no-fund
-          npx playwright install --with-deps chromium
+          npx playwright install chromium --with-deps
 
       - name: Render cover
         run: node tools/make-cover.mjs
@@ -48,15 +50,25 @@ jobs:
           echo "code=$code" >> "$GITHUB_OUTPUT"
           exit 0
 
-      - name: Commit art
+      - name: Build the itch zip
+        if: steps.tests.outputs.code == '0'
+        run: |
+          rm -f coglock-itch.zip
+          mkdir -p /tmp/itchpack/js
+          cp index.html style.css /tmp/itchpack/
+          cp js/solver.js js/levels.js js/audio.js js/game.js /tmp/itchpack/js/
+          (cd /tmp/itchpack && zip -X -q -D "$GITHUB_WORKSPACE/coglock-itch.zip" index.html style.css js/solver.js js/levels.js js/audio.js js/game.js)
+          unzip -l coglock-itch.zip
+
+      - name: Commit art and zip
         if: steps.tests.outputs.code == '0'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git rm --cached -q tests/last-run.json tests/last-run.log 2>/dev/null || true
-          git add cover.png screenshots
+          git add cover.png screenshots coglock-itch.zip
           if ! git diff --cached --quiet; then
-            git commit -m "chore: render cover and screenshots"
+            git commit -m "chore: render cover, screenshots and the itch zip"
             git fetch origin main
             git rebase origin/main
             git push origin HEAD:main
