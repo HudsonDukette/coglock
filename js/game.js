@@ -605,7 +605,7 @@
     c.lineTo(x + w - r, y);
     c.quadraticCurveTo(x + w, y, x + w, y + r);
     c.lineTo(x + w, y + h - r);
-    c.quadraticCurveTo(x + w, y + h, x + w, y + h - r);
+    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
     c.lineTo(x + r, y + h);
     c.quadraticCurveTo(x, y + h, x, y + h - r);
     c.lineTo(x, y + r);
