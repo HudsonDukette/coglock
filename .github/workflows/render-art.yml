@@ -9,6 +9,8 @@ on:
     paths-ignore:
       - 'cover.png'
       - 'screenshots/**'
+      - 'tests/last-run.log'
+      - 'tests/last-run.json'
   workflow_dispatch:
 
 permissions:
@@ -35,16 +37,37 @@ jobs:
         run: node tools/make-cover.mjs
 
       - name: Run the browser test suite (also writes screenshots/01-05.png)
+        id: tests
         run: |
           cd tests
-          node coglock.spec.mjs
+          set +e
+          node coglock.spec.mjs > /tmp/test.log 2>&1
+          code=$?
+          cat /tmp/test.log
+          cp /tmp/test.log last-run.log
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit 0
 
       - name: Commit art
+        if: steps.tests.outputs.code == '0'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add cover.png screenshots
           if ! git diff --cached --quiet; then
             git commit -m "chore: render cover and screenshots"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
+
+      - name: Publish failure log
+        if: steps.tests.outputs.code != '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f tests/last-run.log tests/last-run.json
+          git commit -m "ci: test failure log"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "Tests failed with code ${{ steps.tests.outputs.code }}"
+          exit 1
