@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coglock cover</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #030b16; overflow: hidden; }
+  canvas { display: block; width: 630px; height: 500px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="630" height="500"></canvas>
+<script>
+(function () {
+  'use strict';
+  var c = document.getElementById('c').getContext('2d');
+  var W = 630, H = 500, TAU = Math.PI * 2;
+  var FONT = '"Trebuchet MS", "Segoe UI", "Liberation Sans", "DejaVu Sans", Arial, sans-serif';
+
+  function rrect(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+  }
+  function tri(x, y, dx, half) {
+    c.beginPath(); c.moveTo(x + dx, y); c.lineTo(x - dx * 0.72, y - half); c.lineTo(x - dx * 0.72, y + half); c.closePath(); c.fill();
+  }
+  function cog(x, y, r, teeth, angle, fill, stroke, hole) {
+    c.save(); c.translate(x, y); c.rotate(angle);
+    c.beginPath();
+    var inner = r * 0.74;
+    for (var i = 0; i < teeth; i++) {
+      var a0 = i * TAU / teeth;
+      var a1 = a0 + (TAU / teeth) * 0.28, a2 = a0 + (TAU / teeth) * 0.5, a3 = a0 + (TAU / teeth) * 0.78;
+      if (i === 0) c.moveTo(Math.cos(a0) * inner, Math.sin(a0) * inner);
+      c.lineTo(Math.cos(a1) * inner, Math.sin(a1) * inner);
+      c.lineTo(Math.cos(a1) * r, Math.sin(a1) * r);
+      c.lineTo(Math.cos(a2) * r, Math.sin(a2) * r);
+      c.lineTo(Math.cos(a2) * inner, Math.sin(a2) * inner);
+      c.lineTo(Math.cos(a3) * inner, Math.sin(a3) * inner);
+    }
+    c.closePath(); c.fillStyle = fill; c.fill();
+    if (stroke) { c.lineWidth = 2; c.strokeStyle = stroke; c.stroke(); }
+    c.beginPath(); c.arc(0, 0, r * 0.3, 0, TAU); c.fillStyle = hole || 'rgba(6,22,39,0.9)'; c.fill();
+    c.restore();
+  }
+  function annulus(cx, cy, rO, rI, fill) {
+    c.beginPath(); c.arc(cx, cy, rO, 0, TAU, false); c.arc(cx, cy, rI, 0, TAU, true); c.closePath(); c.fillStyle = fill; c.fill();
+  }
+  function spaced(text, x, y, spacing) {
+    // draws text with letter spacing, left aligned at x
+    var total = 0, i;
+    for (i = 0; i < text.length; i++) total += c.measureText(text[i]).width + spacing;
+    total -= spacing;
+    var pos = x;
+    c.textAlign = 'left';
+    for (i = 0; i < text.length; i++) { c.fillText(text[i], pos, y); pos += c.measureText(text[i]).width + spacing; }
+    return total;
+  }
+
+  /* background */
+  var bg = c.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#08203a'); bg.addColorStop(1, '#030b16');
+  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  var glow = c.createRadialGradient(418, 250, 20, 418, 250, 360);
+  glow.addColorStop(0, 'rgba(28, 104, 160, 0.6)'); glow.addColorStop(0.6, 'rgba(12, 52, 90, 0.25)'); glow.addColorStop(1, 'rgba(3, 11, 22, 0)');
+  c.fillStyle = glow; c.fillRect(0, 0, W, H);
+
+  /* background cogs */
+  cog(600, 60, 78, 12, 0.2, 'rgba(79,212,255,0.08)', 'rgba(79,212,255,0.2)', 'rgba(5,20,38,0.7)');
+  cog(250, 470, 86, 14, -0.15, 'rgba(79,212,255,0.07)', 'rgba(79,212,255,0.18)', 'rgba(5,20,38,0.7)');
+  cog(40, 220, 70, 10, 0.5, 'rgba(79,212,255,0.07)', 'rgba(79,212,255,0.18)', 'rgba(5,20,38,0.7)');
+
+  /* vault */
+  var cx = 418, cy = 252;
+  var frameR = 196, R = 186, hubR = 30;
+  var sizes = [10, 8, 10, 8];
+  var disp = [2.4, 5.2, 1.3, 6.4];
+  var n = sizes.length;
+  var ringT = (R - hubR) / n;
+  var fg = c.createLinearGradient(cx - frameR, cy - frameR, cx + frameR, cy + frameR);
+  fg.addColorStop(0, '#19496f'); fg.addColorStop(0.5, '#0c2a47'); fg.addColorStop(1, '#07182c');
+  c.beginPath(); c.arc(cx, cy, frameR, 0, TAU); c.fillStyle = fg; c.fill();
+  c.lineWidth = 2.5; c.strokeStyle = 'rgba(79,212,255,0.5)'; c.stroke();
+  for (var rv = 0; rv < 12; rv++) {
+    var ra = rv * TAU / 12 + 0.26, rr = (R + frameR) / 2;
+    c.beginPath(); c.arc(cx + Math.sin(ra) * rr, cy - Math.cos(ra) * rr, 2.4, 0, TAU); c.fillStyle = 'rgba(143,233,255,0.5)'; c.fill();
+  }
+  var gap = 2.6, th = 6, i, k;
+  for (i = 0; i < n; i++) {
+    var S = sizes[i];
+    var rO = R - i * ringT, rI = rO - ringT;
+    annulus(cx, cy, rO - gap, rI + gap, i % 2 === 0 ? '#123b61' : '#0d2f50');
+    c.lineWidth = 1.6; c.strokeStyle = 'rgba(79,212,255,0.4)';
+    c.beginPath(); c.arc(cx, cy, rO - gap, 0, TAU); c.stroke();
+    c.beginPath(); c.arc(cx, cy, rI + gap, 0, TAU); c.stroke();
+    var phase = disp[i] * TAU / S;
+    var tw = Math.min(ringT * 0.42, (TAU / S) * rO * 0.4), toothH = th + gap;
+    for (k = 0; k < S; k++) {
+      var a = phase + k * TAU / S;
+      c.save(); c.translate(cx, cy); c.rotate(a);
+      c.fillStyle = 'rgba(79,212,255,0.58)'; rrect(-tw / 2, -(rO - gap), tw, toothH, tw * 0.3); c.fill();
+      c.fillStyle = 'rgba(79,212,255,0.38)'; rrect(-tw / 2, -(rI + gap + toothH), tw, toothH, tw * 0.3); c.fill();
+      c.restore();
+    }
+    var rm = (rO + rI) / 2;
+    var mx = cx + Math.sin(phase) * rm, my = cy - Math.cos(phase) * rm;
+    var aligned = rI + ringT >= R - 1; // visual only
+    var lampR = 11;
+    var g2 = c.createRadialGradient(mx, my, 0, mx, my, lampR * 3.3);
+    g2.addColorStop(0, 'rgba(191,244,255,0.95)'); g2.addColorStop(1, 'rgba(79,212,255,0)');
+    c.fillStyle = g2; c.beginPath(); c.arc(mx, my, lampR * 3.3, 0, TAU); c.fill();
+    c.beginPath(); c.arc(mx, my, lampR, 0, TAU); c.fillStyle = '#bff4ff'; c.fill();
+    c.lineWidth = 2.6; c.strokeStyle = '#0b2743'; c.stroke();
+  }
+
+  /* top pointer */
+  c.save(); c.shadowColor = 'rgba(79,212,255,0.95)'; c.shadowBlur = 12; c.fillStyle = '#bff4ff';
+  c.beginPath(); c.moveTo(cx, cy - frameR - 1); c.lineTo(cx - 10, cy - frameR - 16); c.lineTo(cx + 10, cy - frameR - 16); c.closePath(); c.fill();
+  c.restore();
+
+  /* hub */
+  var hg = c.createRadialGradient(cx, cy - 9, 2, cx, cy, hubR);
+  hg.addColorStop(0, '#1b5484'); hg.addColorStop(1, '#071a2f');
+  c.beginPath(); c.arc(cx, cy, hubR, 0, TAU); c.fillStyle = hg; c.fill();
+  c.lineWidth = 2.4; c.strokeStyle = 'rgba(191,244,255,0.9)'; c.stroke();
+  var sg = c.createRadialGradient(cx, cy, hubR * 0.4, cx, cy, hubR * 2.8);
+  sg.addColorStop(0, 'rgba(143,233,255,0.55)'); sg.addColorStop(1, 'rgba(143,233,255,0)');
+  c.fillStyle = sg; c.beginPath(); c.arc(cx, cy, hubR * 2.8, 0, TAU); c.fill();
+  for (var b = 0; b < 6; b++) {
+    var ba = b * TAU / 6 + 0.26;
+    c.save(); c.translate(cx + Math.sin(ba) * hubR * 0.74, cy - Math.cos(ba) * hubR * 0.74); c.rotate(ba);
+    rrect(-2.2, -5.5, 4.4, 11, 2); c.fillStyle = 'rgba(79,212,255,0.9)'; c.fill(); c.restore();
+  }
+  c.fillStyle = '#d9f6ff';
+  c.beginPath(); c.arc(cx, cy - 4.6, 8, 0, TAU); c.fill();
+  c.beginPath(); c.moveTo(cx - 4.2, cy - 0.8); c.lineTo(cx + 4.2, cy - 0.8); c.lineTo(cx + 6.4, cy + 13); c.lineTo(cx - 6.4, cy + 13); c.closePath(); c.fill();
+
+  /* pinions */
+  var pins = [[1, 1], [1, 2], [2, 1]];
+  var knobR = 21;
+  for (i = 0; i < 3; i++) {
+    var angDeg = 180 + (i - 1) * 40;
+    var rad = R - (i + 1) * ringT + ringT * 0.0;
+    var pa = angDeg * Math.PI / 180;
+    var kx = cx + Math.sin(pa) * rad, ky = cy - Math.cos(pa) * rad;
+    c.beginPath(); c.arc(kx, ky + 2, knobR + 3, 0, TAU); c.fillStyle = 'rgba(2,9,18,0.6)'; c.fill();
+    var kb = c.createRadialGradient(kx - 7, ky - 8, 2, kx, ky, knobR);
+    kb.addColorStop(0, '#2f80b4'); kb.addColorStop(1, '#0a2440');
+    c.beginPath(); c.arc(kx, ky, knobR, 0, TAU); c.fillStyle = kb; c.fill();
+    c.lineWidth = 2.2; c.strokeStyle = 'rgba(143,233,255,0.85)'; c.stroke();
+    c.beginPath(); c.moveTo(kx, ky - knobR * 0.86); c.lineTo(kx, ky + knobR * 0.86); c.lineWidth = 1.6; c.strokeStyle = 'rgba(4,18,34,0.6)'; c.stroke();
+    c.fillStyle = '#e8fbff'; tri(kx - knobR * 0.64, ky, -6, 6); tri(kx + knobR * 0.64, ky, 6, 6);
+    cog(kx, ky, knobR * 0.3, 8, 0.4 + i, 'rgba(127,230,255,0.95)', null, 'rgba(10,36,64,0.95)');
+    if (pins[i][0] !== 1 || pins[i][1] !== 1) {
+      var label = pins[i][0] + ':' + pins[i][1];
+      c.font = '700 12px ' + FONT;
+      var lw = c.measureText(label).width + 12;
+      var side = kx <= cx ? -1 : 1;
+      var bx = kx + side * (knobR + 7 + lw / 2);
+      rrect(bx - lw / 2, ky - 10, lw, 20, 7); c.fillStyle = 'rgba(6,25,45,0.95)'; c.fill();
+      c.lineWidth = 1.2; c.strokeStyle = 'rgba(79,212,255,0.7)'; c.stroke();
+      c.fillStyle = '#d9f6ff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(label, bx, ky + 0.5);
+    }
+  }
+
+  /* outer ring arrow buttons */
+  var arrowR = 21, arrowDist = R - ringT * 0.5;
+  for (var s = 0; s < 2; s++) {
+    var sign = s === 0 ? -1 : 1;
+    var ax = cx + sign * arrowDist, ay = cy;
+    c.beginPath(); c.arc(ax, ay + 2, arrowR + 3, 0, TAU); c.fillStyle = 'rgba(2,9,18,0.55)'; c.fill();
+    var ag = c.createRadialGradient(ax - 6, ay - 8, 2, ax, ay, arrowR);
+    ag.addColorStop(0, '#3a94cc'); ag.addColorStop(1, '#0c2a47');
+    c.beginPath(); c.arc(ax, ay, arrowR, 0, TAU); c.fillStyle = ag; c.fill();
+    c.lineWidth = 2.2; c.strokeStyle = '#bff4ff'; c.stroke();
+    c.fillStyle = '#ffffff'; tri(ax, ay, sign < 0 ? -8 : 8, 8.5);
+  }
+
+  /* left text block */
+  c.textBaseline = 'alphabetic';
+  c.fillStyle = '#8be9ff';
+  c.font = '700 13px ' + FONT;
+  spaced('GEAR-LOCK PUZZLE', 34, 92, 3.2);
+
+  c.font = '800 62px ' + FONT;
+  c.shadowColor = 'rgba(79,212,255,0.65)'; c.shadowBlur = 26;
+  c.fillStyle = '#e8fbff';
+  spaced('COG', 30, 168, 5);
+  spaced('LOCK', 30, 232, 5);
+  c.shadowBlur = 0; c.shadowColor = 'transparent';
+
+  c.font = '600 17px ' + FONT;
+  c.fillStyle = '#bff4ff';
+  c.textAlign = 'left';
+  c.fillText('Turn the rings.', 34, 288);
+  c.fillText('Mesh the pinions.', 34, 311);
+  c.fillText('Open the vault.', 34, 334);
+
+  c.font = '600 13px ' + FONT;
+  c.fillStyle = '#93bcd8';
+  c.fillText('28 vaults · mouse, touch, keyboard', 34, 446);
+
+  /* cyan underline bar */
+  var bar = c.createLinearGradient(34, 0, 190, 0);
+  bar.addColorStop(0, '#4fd4ff'); bar.addColorStop(1, 'rgba(79,212,255,0)');
+  c.fillStyle = bar; c.fillRect(34, 356, 150, 3);
+})();
+</script>
+</body>
+</html>
