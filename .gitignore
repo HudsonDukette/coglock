@@ -1,0 +1,6 @@
+tests/node_modules/
+tests/shots/
+tests/last-run.json
+tests/smoke.mjs
+*.log
+.DS_Store
