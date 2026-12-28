@@ -66,6 +66,7 @@ The script prints `PASS`/`FAIL` per check and a final count, and writes `tests/l
 - `node tools/gen-levels.mjs` regenerates `js/levels.js`. Each start state comes from a seeded random walk from the solved state, so every vault is solvable; the solver then records the shortest solution (`opt`) and `par = opt + 1`.
 - `node tools/make-cover.mjs` renders `tools/cover.html` (canvas art) to `cover.png`.
 - `node tools/verify.mjs` checks `js/levels.js` against the solver without a browser: every vault is reachable from its start and `par === opt + 1`.
+- `.github/workflows/render-art.yml` runs on GitHub Actions: it renders `cover.png`, runs the test suite (which writes `screenshots/01.png`–`05.png`) and commits the art back to `main`.
 
 ## Files
 
@@ -74,7 +75,6 @@ index.html            game page
 style.css             layout and menus (navy and cyan)
 js/solver.js          gear-lock rules, BFS solver, star rating
 js/levels.js          generated vault data (28 vaults)
-js/audio.js           WebAudio sound effects
 js/game.js            rendering, input, screens, save handling
 cover.png             itch cover (630x500)
 screenshots/          01.png to 05.png at 1280x720
